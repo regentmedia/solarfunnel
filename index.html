@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solar Setup Quote</title>
+    <style>
+        :root {
+            --text-dark: #111111;
+            --text-muted: #555555;
+            --border: #E5E5E5;
+            --accent: #000000;
+            --white: #FFFFFF;
+            --bg: #FAFAFA;
+        }
+        
+        * { box-sizing: border-box; }
+        body { 
+            margin: 0; 
+            padding: 0; 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+            background-color: var(--white); 
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 620px;
+            margin: 0 auto;
+            padding: 24px;
+            min-height: 100vh;
+        }
+        
+        header {
+            text-align: center;
+            padding: 40px 0 32px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .demo-badge {
+            display: inline-block;
+            background: #000;
+            color: white;
+            font-size: 12px;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            letter-spacing: 0.5px;
+            margin-bottom: 16px;
+        }
+        
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.8px;
+            margin: 0 0 12px;
+        }
+        
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 16px;
+        }
+        
+        .progress-container {
+            height: 3px;
+            background: #F0F0F0;
+            margin: 32px 0;
+            border-radius: 9999px;
+            overflow: hidden;
+            display: none;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .step {
+            display: none;
+        }
+        
+        .step.active {
+            display: block;
+            animation: fadeIn 0.3s ease forwards;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .question-header {
+            font-size: 15px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+        
+        h2 {
+            font-size: 26px;
+            font-weight: 700;
+            line-height: 1.2;
+            margin: 0 0 16px;
+        }
+        
+        p {
+            color: var(--text-muted);
+            font-size: 15.5px;
+        }
+        
+        .intro-timeline {
+            margin: 48px 0;
+        }
+        
+        .timeline-item {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 32px;
+            position: relative;
+        }
+        
+        .timeline-item:last-child { margin-bottom: 0; }
+        
+        .timeline-dot {
+            width: 28px;
+            height: 28px;
+            border: 2px solid var(--accent);
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--accent);
+        }
+        
+        /* Appliances */
+        .category {
+            margin-bottom: 40px;
+        }
+        
+        .category-title {
+            font-weight: 600;
+            font-size: 17px;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .appliance-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .counter {
+            display: flex;
+            align-items: center;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .counter button {
+            width: 44px;
+            height: 44px;
+            background: transparent;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .counter span {
+            width: 52px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 18px;
+        }
+        
+        /* Radio */
+        .radio-option {
+            display: flex;
+            padding: 18px 20px;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .radio-option:hover {
+            border-color: var(--accent);
+        }
+        
+        .radio-option input[type="radio"] {
+            margin-right: 16px;
+            accent-color: var(--accent);
+            transform: scale(1.2);
+        }
+        
+        .radio-option .option-content strong {
+            display: block;
+            font-size: 16.5px;
+        }
+        
+        /* Form inputs */
+        input[type="text"], input[type="tel"], select {
+            width: 100%;
+            padding: 16px 18px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-size: 16px;
+            background: white;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        
+        .error-text {
+            color: #D32F2F;
+            font-size: 13px;
+            margin-top: 6px;
+            display: none;
+        }
+        
+        .field-error {
+            border-color: #D32F2F !important;
+        }
+        
+        .btn {
+            padding: 16px 24px;
+            font-weight: 600;
+            font-size: 15.5px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            width: 100%;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #222;
+        }
+        
+        .btn-wa {
+            background: #25D366;
+            color: white;
+        }
+        
+        .btn-wa:hover {
+            background: #1EBE5B;
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1.5px solid var(--border);
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 40px;
+        }
+        
+        /* Results */
+        .result-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 28px;
+            margin-bottom: 24px;
+        }
+        
+        .total-price {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -1px;
+            margin: 8px 0 4px;
+        }
+        
+        .savings {
+            background: #F8F8F8;
+            padding: 24px;
+            border-radius: 12px;
+            margin: 28px 0;
+        }
+        
+        .accuracy {
+            padding: 20px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin: 24px 0;
+        }
+        
+        .downsell {
+            margin-top: 48px;
+        }
+        
+        .product {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .product-img {
+            width: 90px;
+            height: 90px;
+            background: #F5F5F5;
+            border-radius: 8px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        .product-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 60px 20px 40px;
+            color: var(--text-muted);
+            font-size: 13px;
+            border-top: 1px solid var(--border);
+            margin-top: 60px;
+        }
+        
+        @media (max-width: 480px) {
+            .container { padding: 20px 16px; }
+            h1 { font-size: 24px; }
+            .total-price { font-size: 26px; }
+            .btn { padding: 15px 20px; font-size: 15px; }
+            .radio-option { padding: 16px 18px; }
+        }
+        
+        @media (min-width: 481px) and (max-width: 768px) {
+            .container { max-width: 700px; padding: 32px 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header (hidden on results) -->
+        <header id="main-header">
+            <div class="demo-badge">DEMO LANDING PAGE</div>
+            <h1>Get an instant solar setup quote in under 2 minutes</h1>
+            <p class="subtitle">Answer a few questions and receive a personalized recommendation</p>
+        </header>
+
+        <!-- Progress -->
+        <div class="progress-container" id="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+
+        <!-- STEP 0: Intro -->
+        <div id="step-0" class="step active">
+            <div class="intro-timeline">
+                <div class="timeline-item">
+                    <div class="timeline-dot">1</div>
+                    <div class="timeline-content">
+                        <h3>Tell us what you need to power</h3>
+                        <p>Select your appliances and building type</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot">2</div>
+                    <div class="timeline-content">
+                        <h3>Answer a few quick questions</h3>
+                        <p>Duration, panels, battery preference and more</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot">3</div>
+                    <div class="timeline-content">
+                        <h3>Get your custom recommendation</h3>
+                        <p>System breakdown, pricing & projected savings</p>
+                    </div>
+                </div>
+            </div>
+            
+            <button onclick="startEstimator()" class="btn btn-primary">Get My Solar Estimate</button>
+            <p style="text-align:center; margin-top:24px; font-size:13px; color:#777;">Takes less than 2 minutes • No sign-up required</p>
+        </div>
+
+        <!-- All other steps remain the same as before with Back buttons -->
+        <!-- STEP 1: Appliances -->
+        <div id="step-1" class="step">
+            <div class="question-header">SECTION 1 OF 9</div>
+            <h2>What do you want to power?</h2>
+            <p>Select quantity for each appliance you need backup for.</p>
+            
+            <div id="appliances-container"></div>
+            
+            <div class="btn-group">
+                <button onclick="prevStep()" class="btn btn-secondary">Back</button>
+                <button onclick="nextStep(2)" class="btn btn-primary">Continue</button>
+            </div>
+        </div>
+
+        <!-- STEP 2 -->
+        <div id="step-2" class="step">
+            <div class="question-header">SECTION 2 OF 9</div>
+            <h2>Do you want solar panels included?</h2>
+            <div class="radio-group" id="panels-group"></div>
+            <div class="btn-group">
+                <button onclick="prevStep()" class="btn btn-secondary">Back</button>
+                <button onclick="nextStep(3)" class="btn btn-primary">Continue</button>
+            </div>
+        </div>
+
+        <!-- STEP 3 -->
+        <div id="step-3" class="step">
+            <div class="question-header">SECTION 3 OF 9</div>
+            <h2>What type of property are we powering?</h2>
+            <div class="radio-group" id="building-group"></div>
+            <div class="btn-group">
+                <button onclick="prevStep()" class="btn btn-secondary">Back</button>
+                <button onclick="nextStep(4)" class="btn btn-primary">Continue</button>
+            </div>
+        </div>
+
+        <!-- STEP 4 -->
+        <div id="step-4" class="step">
+            <div class="question-header">SECTION 4 OF 9</div>
+            <h2>How long should the system last when the grid is off?</h2>
+            <div class="radio-group" id="duration-group"></div>
+            <div class="btn-group">
+                <button onclick="prevStep()" class="btn btn-secondary">Back</button>
+                <button onclick="nextStep(5)" class="btn btn-primary">Continue</button>
+            </div>
+        </div>
+
+        <!-- STEP 5 -->
+        <div id="step-5" class="step">
+            <div class="question-header">SECTION 5 OF 9</div>
+            <h2>Battery preference</h2>
+            <div class="radio-group" id="battery-group"></div>
+            <div class="btn-group">
+                <button onclick="prevStep()" class="btn btn-secondary">Back</button>
+                <button onclick="nextStep(6)" class="btn btn-primary">Continue</button>
+            </div>
+        </div>
+
+        <!-- STEP 6 -->
+        <div id="step-6" class="step">
+            <div class="question-header">SECTION 6 OF 9</div>
+            <h2>Electrical configuration</h2>
+            <div class="radio-group" id="electrical-group"></div>
+            <div class="btn-group">
+                <button onclick="prevStep()" class="btn btn-secondary">Back</button>
+                <button onclick="nextStep(7)" class="btn btn-primary">Continue</button>
+            </div>
+        </div>
+
+        <!-- STEP 7 -->
+        <div id="step-7" class="step">
+            <div class="question-header">SECTION 7 OF 9</div>
+            <h2>Future planning</h2>
+            <div class="radio-group" id="future-group"></div>
+            <div class="btn-group">
+                <button onclick="prevStep()" class="btn btn-secondary">Back</button>
+                <button onclick="nextStep(8)" class="btn btn-primary">Continue</button>
+            </div>
+        </div>
+
+        <!-- STEP 8 -->
+        <div id="step-8" class="step">
+            <div class="question-header">SECTION 8 OF 9</div>
+            <h2>Approx. weekly generator fuel spend?</h2>
+            <div class="radio-group" id="fuel-group"></div>
+            <div class="btn-group">
+                <button onclick="prevStep()" class="btn btn-secondary">Back</button>
+                <button onclick="nextStep(9)" class="btn btn-primary">Continue</button>
+            </div>
+        </div>
+
+        <!-- STEP 9 -->
+        <div id="step-9" class="step">
+            <div class="question-header">SECTION 9 OF 9</div>
+            <h2>Payment & Location</h2>
+            
+            <div style="margin-bottom:24px;">
+                <label style="display:block; margin-bottom:8px; font-weight:600;">Preferred Payment</label>
+                <select id="payment-select" style="margin-bottom:24px;">
+                    <option value="Full Outright Payment">Full Outright Payment</option>
+                    <option value="Installment Plan">Installment Plan (Pay small-small)</option>
+                </select>
+            </div>
+            
+            <div>
+                <label style="display:block; margin-bottom:8px; font-weight:600;">Installation Location</label>
+                <input type="text" id="location-input" placeholder="e.g. Lekki, Lagos" style="margin-bottom:8px;">
+                <span class="error-text" id="err-location">This field is required</span>
+            </div>
+            
+            <div class="btn-group">
+                <button onclick="prevStep()" class="btn btn-secondary">Back</button>
+                <button onclick="goToLeadCapture()" class="btn btn-primary">Continue</button>
+            </div>
+        </div>
+
+        <!-- LEAD CAPTURE -->
+        <div id="step-lead" class="step">
+            <div class="question-header">FINAL STEP</div>
+            <h2>Enter your details</h2>
+            <p>To see your personalized solar recommendation.</p>
+            
+            <div style="margin-bottom:24px;">
+                <label style="display:block; margin-bottom:8px; font-weight:600;">Full Name</label>
+                <input type="text" id="name-input" placeholder="John Doe">
+                <span class="error-text" id="err-name">Required</span>
+            </div>
+            
+            <div>
+                <label style="display:block; margin-bottom:8px; font-weight:600;">Phone Number</label>
+                <div style="display:flex; gap:12px;">
+                    <select id="country-code" style="width:110px;">
+                        <option value="234">+234 (NG)</option>
+                        <option value="233">+233 (GH)</option>
+                        <option value="254">+254 (KE)</option>
+                        <option value="1">+1 (US)</option>
+                    </select>
+                    <input type="tel" id="phone-input" placeholder="8012345678" style="flex:1;">
+                </div>
+                <span class="error-text" id="err-phone">Required • Numbers only</span>
+            </div>
+            
+            <div class="btn-group" style="margin-top:40px;">
+                <button onclick="prevStep()" class="btn btn-secondary">Back</button>
+                <button onclick="generateEstimate()" class="btn btn-primary">See My Estimate</button>
+            </div>
+        </div>
+
+        <!-- RESULTS -->
+        <div id="step-results" class="step">
+            <h2>Your Recommended Solar System</h2>
+            
+            <div class="result-card" id="breakdown-card">
+                <!-- Populated by JS -->
+            </div>
+            
+            <div class="result-card">
+                <strong style="font-size:15px; color:#555;">Estimated Total Cost</strong>
+                <div class="total-price" id="total-price">₦0</div>
+            </div>
+            
+            <div class="savings" id="savings-section">
+                <!-- Populated by JS -->
+            </div>
+            
+            <div class="accuracy">
+                <strong>How accurate is this setup?</strong>
+                <div style="font-size:22px; font-weight:700; margin:8px 0;">95% Accurate Estimate</div>
+                <p style="margin:0; color:#555; font-size:15px;">This estimate is based on your selected appliances, power needs, and building details. For 100% accuracy we recommend a site visit.</p>
+            </div>
+            
+            <button onclick="openWhatsAppModal()" class="btn btn-wa">
+                <span style="font-size:22px;">💬</span> Talk on WhatsApp
+            </button>
+            
+            <!-- Downsell -->
+            <div class="downsell">
+                <p style="color:#555; margin-bottom:16px;">Looking for an immediate alternative?</p>
+                
+                <div class="product">
+                    <div class="product-img">
+                        <img src="solar gen.avif" alt="Portable Solar Generator" onerror="this.style.display='none';this.parentElement.innerHTML='📱'">
+                    </div>
+                    <div>
+                        <strong>Portable Inverter Generator 40000mAh Lithium Battery + 30W Solar Panel</strong>
+                        <div style="margin-top:8px; font-size:17px; font-weight:600;">₦130,000</div>
+                        <a href="#" class="btn" style="background:transparent; border:1px solid #ddd; font-size:14px; padding:10px 20px; display:inline-block; margin-top:12px;">Learn More</a>
+                    </div>
+                </div>
+                
+                <div class="product">
+                    <div class="product-img">
+                        <img src="shopping.avif" alt="EcoFlow" onerror="this.style.display='none';this.parentElement.innerHTML='🔋'">
+                    </div>
+                    <div>
+                        <strong>ECOFLOW RIVER 2 MAX Portable Power Station 512Wh</strong>
+                        <div style="margin-top:8px; font-size:17px; font-weight:600;">₦292,940</div>
+                        <a href="#" class="btn" style="background:transparent; border:1px solid #ddd; font-size:14px; padding:10px 20px; display:inline-block; margin-top:12px;">Learn More</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- WhatsApp Modal -->
+    <div id="wa-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+        <div style="background:white; max-width:420px; width:100%; border-radius:12px; padding:32px; box-shadow:0 10px 30px rgba(0,0,0,0.1);">
+            <h3 style="margin-top:0;">Next Steps</h3>
+            <ul style="padding-left:20px; line-height:1.7;">
+                <li>Click "Proceed" to open WhatsApp</li>
+                <li>Send the pre-filled message with your system recommendation</li>
+                <li>Our team will respond and arrange a call if needed</li>
+                <li>We will schedule a site visit for a 100% accurate quote</li>
+            </ul>
+            
+            <a id="wa-link" href="#" target="_blank" onclick="closeModal()" class="btn btn-wa" style="margin-top:24px; display:block;">
+                <span style="font-size:22px;">💬</span> Proceed to WhatsApp
+            </a>
+            <button onclick="closeModal()" class="btn btn-secondary" style="margin-top:12px;">Cancel</button>
+        </div>
+    </div>
+
+    <footer>
+        © 2026 Regent Media. All Rights Reserved.<br>
+        This is a demonstration tool only.
+    </footer>
+
+    <script>
+        // Data (same as before)
+        let currentStep = 0;
+        const totalQuestionSteps = 9;
+        
+        const categories = {
+            ent: { title: "Entertainment", items: {
+                tv: { name: 'TVs', watts: 100, surgeMult: 1, qty: 0 },
+                cons: { name: 'Game Consoles', watts: 50, surgeMult: 1, qty: 0 },
+                sound: { name: 'Sound Systems', watts: 50, surgeMult: 1, qty: 0 }
+            }},
+            cool: { title: "Cooling & Comfort", items: {
+                fan: { name: 'Standing/Ceiling Fans', watts: 60, surgeMult: 1, qty: 0 },
+                invAC: { name: 'Inverter Air Conditioners', watts: 1000, surgeMult: 1.2, qty: 0 },
+                stdAC: { name: 'Standard Air Conditioners', watts: 1500, surgeMult: 3, qty: 0 }
+            }},
+            kitch: { title: "Kitchen & Household", items: {
+                fridge: { name: 'Refrigerators', watts: 200, surgeMult: 4, qty: 0 },
+                freez: { name: 'Deep Freezers', watts: 200, surgeMult: 4, qty: 0 },
+                micro: { name: 'Microwave/Electric Kettle', watts: 1200, surgeMult: 1, qty: 0 }
+            }},
+            water: { title: "Water & Utility", items: {
+                pump: { name: 'Water Pump (Sumo)', watts: 750, surgeMult: 4, qty: 0 },
+                wash: { name: 'Washing Machine', watts: 500, surgeMult: 1.5, qty: 0 }
+            }},
+            work: { title: "Work & Security", items: {
+                laptop: { name: 'Laptops/Computers', watts: 50, surgeMult: 1, qty: 0 },
+                cctv: { name: 'CCTV Cameras', watts: 20, surgeMult: 1, qty: 0 },
+                fence: { name: 'Electric Fence', watts: 50, surgeMult: 1, qty: 0 }
+            }}
+        };
+        
+        const radioOptions = {
+            panels: [{value: "yes", label: "Yes", desc: "Generate power from the sun"}, {value: "no", label: "No", desc: "Inverter + Battery only"}],
+            building: [
+                {value: "Home (1-2 Bedroom)", label: "Home (1–2 Bedroom)"},
+                {value: "Home (3-4 Bedroom)", label: "Home (3–4 Bedroom)"},
+                {value: "Home (Duplex/Mansion)", label: "Home (Duplex/Mansion)"},
+                {value: "Small Shop / Business", label: "Small Shop / Business"},
+                {value: "Office Space", label: "Office Space"},
+                {value: "Large Company / Warehouse", label: "Large Company / Warehouse"}
+            ],
+            duration: [
+                {value: "emergency", label: "Emergency Only", desc: "4–6 hours"},
+                {value: "overnight", label: "Overnight", desc: "10–12 hours"},
+                {value: "full", label: "Full Independence", desc: "24/7 Power"}
+            ],
+            battery: [
+                {value: "lithium", label: "Lithium", desc: "Higher cost, lasts 10+ years"},
+                {value: "tubular", label: "Tubular", desc: "Lower upfront, lasts 2–3 years"},
+                {value: "recommend", label: "Recommend for me", desc: "Based on needs & budget"}
+            ],
+            electrical: [
+                {value: "Single Phase", label: "Single Phase"},
+                {value: "Three Phase", label: "Three Phase"},
+                {value: "I don't know", label: "I don’t know"}
+            ],
+            future: [
+                {value: "no", label: "No", desc: "Current selection is enough"},
+                {value: "yes", label: "Yes", desc: "Plan to add more later"}
+            ],
+            fuel: [
+                {value: "Under N10,000", label: "Under ₦10,000"},
+                {value: "N10,000 - N25,000", label: "₦10,000 - ₦25,000"},
+                {value: "N25,000 - N50,000", label: "₦25,000 - ₦50,000"},
+                {value: "N50,000+", label: "₦50,000+"}
+            ]
+        };
+        
+        function populateAppliances() {
+            const container = document.getElementById('appliances-container');
+            container.innerHTML = '';
+            Object.keys(categories).forEach(catKey => {
+                const cat = categories[catKey];
+                let html = `<div class="category"><div class="category-title">${cat.title}</div>`;
+                Object.keys(cat.items).forEach(itemKey => {
+                    const item = cat.items[itemKey];
+                    html += `
+                        <div class="appliance-row">
+                            <div>${item.name}</div>
+                            <div class="counter">
+                                <button onclick="updateQty('${catKey}', '${itemKey}', -1)">−</button>
+                                <span id="qty-${itemKey}">${item.qty}</span>
+                                <button onclick="updateQty('${catKey}', '${itemKey}', 1)">+</button>
+                            </div>
+                        </div>`;
+                });
+                html += '</div>';
+                container.innerHTML += html;
+            });
+        }
+        
+        window.updateQty = function(cat, item, change) {
+            let qty = categories[cat].items[item].qty + change;
+            if (qty < 0) qty = 0;
+            categories[cat].items[item].qty = qty;
+            const el = document.getElementById(`qty-${item}`);
+            if (el) el.textContent = qty;
+        };
+        
+        function populateRadio(groupId, key) {
+            const container = document.getElementById(groupId);
+            container.innerHTML = '';
+            radioOptions[key].forEach(opt => {
+                const div = document.createElement('div');
+                div.className = 'radio-option';
+                div.innerHTML = `
+                    <input type="radio" name="${key}" value="${opt.value}" ${opt.value === (key==='panels'?'yes':(key==='duration'?'overnight':(key==='battery'?'recommend':(key==='future'?'no':'')))) ? 'checked' : ''}>
+                    <div class="option-content">
+                        <strong>${opt.label}</strong>
+                        ${opt.desc ? `<p style="margin:4px 0 0; color:#777; font-size:14px;">${opt.desc}</p>` : ''}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+        
+        function startEstimator() {
+            document.getElementById('progress-container').style.display = 'block';
+            document.getElementById('step-0').classList.remove('active');
+            document.getElementById('step-1').classList.add('active');
+            currentStep = 1;
+            updateProgress();
+        }
+        
+        function updateProgress() {
+            const percent = Math.round(((currentStep - 1) / totalQuestionSteps) * 100);
+            document.getElementById('progress-bar').style.width = percent + '%';
+        }
+        
+        function nextStep(to) {
+            if (currentStep === 9) {
+                const loc = document.getElementById('location-input').value.trim();
+                if (!loc) {
+                    document.getElementById('err-location').style.display = 'block';
+                    return;
+                }
+            }
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            document.getElementById(`step-${to}`).classList.add('active');
+            currentStep = to;
+            updateProgress();
+        }
+        
+        function prevStep() {
+            let prev = currentStep - 1;
+            if (prev < 1) prev = 1;
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            document.getElementById(`step-${prev}`).classList.add('active');
+            currentStep = prev;
+            updateProgress();
+        }
+        
+        function goToLeadCapture() {
+            nextStep('lead');
+        }
+        
+        function generateEstimate() {
+            const name = document.getElementById('name-input').value.trim();
+            const phone = document.getElementById('phone-input').value.trim().replace(/[^0-9]/g, '');
+            
+            let valid = true;
+            if (!name) { document.getElementById('err-name').style.display = 'block'; valid = false; } 
+            else document.getElementById('err-name').style.display = 'none';
+            
+            if (!phone) { document.getElementById('err-phone').style.display = 'block'; valid = false; } 
+            else document.getElementById('err-phone').style.display = 'none';
+            
+            if (!valid) return;
+            
+            const panels = document.querySelector('input[name="panels"]:checked').value;
+            const building = document.querySelector('input[name="building"]:checked').value;
+            const duration = document.querySelector('input[name="duration"]:checked').value;
+            const batteryPref = document.querySelector('input[name="battery"]:checked').value;
+            let electrical = document.querySelector('input[name="electrical"]:checked').value;
+            const future = document.querySelector('input[name="future"]:checked').value;
+            const fuelRange = document.querySelector('input[name="fuel"]:checked').value;
+            const payment = document.getElementById('payment-select').value;
+            const location = document.getElementById('location-input').value;
+            
+            let indItems = [], listText = [];
+            Object.keys(categories).forEach(catKey => {
+                const items = categories[catKey].items;
+                Object.keys(items).forEach(itemKey => {
+                    const it = items[itemKey];
+                    if (it.qty > 0) {
+                        listText.push(`${it.qty}× ${it.name}`);
+                        for (let i = 0; i < it.qty; i++) {
+                            indItems.push({cont: it.watts, surge: it.watts * it.surgeMult});
+                        }
+                    }
+                });
+            });
+            
+            if (indItems.length === 0) {
+                alert("Please select at least one appliance.");
+                return;
+            }
+            
+            indItems.sort((a,b) => b.surge - a.surge);
+            let remCont = 0;
+            for (let i = 1; i < indItems.length; i++) remCont += indItems[i].cont;
+            const totPeak = indItems[0].surge + remCont;
+            const totCont = indItems.reduce((sum, item) => sum + item.cont, 0);
+            
+            let tier = 1;
+            if (totPeak <= 1500) tier = 1;
+            else if (totPeak <= 2800) tier = 2;
+            else if (totPeak <= 4500) tier = 3;
+            else tier = 4;
+            if (future === "yes" && tier < 4) tier++;
+            
+            let invSpecs = "", invPrice = 0;
+            let panelsQty = panels === "yes" ? (tier === 1 ? 2 : tier === 2 ? 4 : tier === 3 ? 6 : 14) : 0;
+            
+            if (tier === 1) { invSpecs = "2.5kVA Pure Sine Wave Hybrid Inverter (24V)"; invPrice = 230000; }
+            else if (tier === 2) { invSpecs = "3.5kVA Pure Sine Wave Hybrid Inverter (24V)"; invPrice = 370000; }
+            else if (tier === 3) { invSpecs = "5kVA / 6kVA Hybrid Inverter (48V)"; invPrice = 650000; }
+            else { invSpecs = "10kVA Industrial Hybrid Inverter (48V)"; invPrice = 1700000; }
+            
+            const hours = duration === "emergency" ? 5 : duration === "overnight" ? 11 : 24;
+            const isLithium = (batteryPref === "lithium" || batteryPref === "recommend");
+            const DoD = isLithium ? 0.9 : 0.5;
+            const whNeeded = Math.ceil((totCont * hours) / DoD);
+            
+            let battSpecs = "", battPrice = 0;
+            if (whNeeded <= 3500) {
+                battSpecs = isLithium ? "1× 2.5kWh Lithium Battery Pack" : "2× 12V 220Ah Tubular Batteries";
+                battPrice = isLithium ? 650000 : 700000;
+            } else if (whNeeded <= 7000) {
+                battSpecs = isLithium ? "1× 5kWh Lithium Battery Pack" : "4× 12V 220Ah Tubular Batteries";
+                battPrice = 1450000;
+            } else {
+                battSpecs = isLithium ? "1× 10kWh Lithium Battery Pack" : "8× 12V 220Ah Tubular Batteries";
+                battPrice = 2800000;
+            }
+            
+            const panPrice = panelsQty * 130000;
+            let equipTotal = invPrice + battPrice + panPrice;
+            let installTotal = Math.round(equipTotal * 0.20);
+            
+            const coastal = ['lekki','ajah','vgc','ikoyi','victoria','epe'].some(z => location.toLowerCase().includes(z));
+            if (coastal) installTotal += 100000;
+            
+            const finalTotal = equipTotal + installTotal;
+            
+            const fuelMap = {"Under N10,000": 7000, "N10,000 - N25,000": 17500, "N25,000 - N50,000": 37500, "N50,000+": 60000};
+            const weeklyFuel = fuelMap[fuelRange] || 15000;
+            const monthlySavings = Math.round(weeklyFuel * 4.3);
+            const yearlySavings = Math.round(weeklyFuel * 52);
+            
+            // Electrical display fix
+            const electricalDisplay = electrical === "I don't know" ? "N/A" : electrical;
+            
+            let breakdownHTML = `
+                <strong>Recommended System</strong>
+                <ul style="padding-left:20px; margin:16px 0; line-height:1.8;">
+                    <li>${invSpecs}</li>
+                    <li>${battSpecs}</li>
+                    ${panelsQty > 0 ? `<li>${panelsQty}× 550W Mono-crystalline Solar Panels</li>` : ''}
+                    <li>Full Installation, Cabling, Racking & BOS</li>
+                    <li>Electrical: ${electricalDisplay}</li>
+                </ul>
+                <p style="font-size:14px; color:#666; margin-top:16px;">Peak load calculated: ~${totPeak}W</p>
+            `;
+            document.getElementById('breakdown-card').innerHTML = breakdownHTML;
+            
+            document.getElementById('total-price').textContent = '₦' + finalTotal.toLocaleString('en-NG');
+            
+            document.getElementById('savings-section').innerHTML = `
+                <strong>Estimated Fuel Savings</strong>
+                <div style="margin:20px 0 8px; font-size:26px; font-weight:700;">₦${monthlySavings.toLocaleString('en-NG')}</div>
+                <div style="color:#555;">per month</div>
+                <div style="margin-top:20px; display:flex; justify-content:space-between; font-size:14px;">
+                    <div>Yearly: <strong>₦${yearlySavings.toLocaleString('en-NG')}</strong></div>
+                    <div>5-Year: <strong>₦${(yearlySavings*5).toLocaleString('en-NG')}</strong></div>
+                </div>
+            `;
+            
+            const fullPhone = document.getElementById('country-code').value + phone;
+            const waMsg = `Hi, I just used the solar estimator.\n\nName: ${name}\nPhone: ${fullPhone}\nLocation: ${location}\nPayment: ${payment}\n\nAppliances: ${listText.join(', ')}\nPeak Load: ${totPeak}W\nFuel spend: ${fuelRange}/week\n\nRecommended:\n• ${invSpecs}\n• ${battSpecs}\n${panelsQty>0 ? `• ${panelsQty}× 550W Panels` : ''}\nTotal Est: ₦${finalTotal.toLocaleString('en-NG')}\n\nCan we talk?`;
+            
+            document.getElementById('wa-link').href = `https://wa.me/2348085548329?text=${encodeURIComponent(waMsg)}`;
+            
+            // Hide main header on results
+            document.getElementById('main-header').style.display = 'none';
+            
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            document.getElementById('step-results').classList.add('active');
+            document.getElementById('progress-container').style.display = 'none';
+        }
+        
+        function openWhatsAppModal() {
+            document.getElementById('wa-modal').style.display = 'flex';
+        }
+        
+        function closeModal() {
+            document.getElementById('wa-modal').style.display = 'none';
+        }
+        
+        function init() {
+            populateAppliances();
+            populateRadio('panels-group', 'panels');
+            populateRadio('building-group', 'building');
+            populateRadio('duration-group', 'duration');
+            populateRadio('battery-group', 'battery');
+            populateRadio('electrical-group', 'electrical');
+            populateRadio('future-group', 'future');
+            populateRadio('fuel-group', 'fuel');
+            
+            document.querySelectorAll('.radio-option').forEach(opt => {
+                opt.addEventListener('click', () => {
+                    const radio = opt.querySelector('input[type="radio"]');
+                    if (radio) radio.checked = true;
+                });
+            });
+        }
+        
+        window.onload = init;
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === "Enter" && document.getElementById('step-lead').classList.contains('active')) {
+                generateEstimate();
+            }
+        });
+    </script>
+</body>
+</html>
